@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vinay Narwal — AI Engineer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#04060f;--bg2:#080d1a;--bg3:#0d1426;
+    --purple:#7c6ff7;--purple2:#a89af9;--teal:#1de9b6;
+    --text:#e8eaf6;--muted:#8892b0;--border:rgba(124,111,247,0.2);
+    --card:rgba(13,20,38,0.8);
+  }
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;}
+  #hero{position:relative;height:100vh;min-height:600px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  #canvas3d{position:absolute;inset:0;z-index:0;width:100%;height:100%;}
+  .hero-content{position:relative;z-index:2;text-align:center;padding:0 2rem;}
+  .badge{display:inline-block;background:rgba(124,111,247,0.15);border:1px solid rgba(124,111,247,0.4);color:#a89af9;font-size:12px;font-family:'JetBrains Mono',monospace;padding:6px 16px;border-radius:20px;margin-bottom:1.5rem;letter-spacing:0.08em;}
+  h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;line-height:1.1;margin-bottom:1rem;}
+  h1 span{background:linear-gradient(135deg,#7c6ff7,#1de9b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .subtitle{font-size:clamp(1rem,2vw,1.25rem);color:#8892b0;margin-bottom:2rem;font-weight:300;}
+  .cta-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;transition:all 0.2s;cursor:pointer;border:none;font-family:'Inter',sans-serif;}
+  .btn-primary{background:#7c6ff7;color:#fff;}
+  .btn-primary:hover{background:#a89af9;transform:translateY(-2px);}
+  .btn-outline{background:transparent;border:1px solid rgba(124,111,247,0.2);color:#e8eaf6;}
+  .btn-outline:hover{border-color:#7c6ff7;color:#7c6ff7;transform:translateY(-2px);}
+  .scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;color:#8892b0;font-size:12px;}
+  .scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,#7c6ff7,transparent);animation:scrollpulse 2s ease-in-out infinite;}
+  @keyframes scrollpulse{0%,100%{opacity:0.3;}50%{opacity:1;}}
+  section{padding:5rem 2rem;max-width:1000px;margin:0 auto;}
+  .section-label{font-family:'JetBrains Mono',monospace;font-size:12px;color:#7c6ff7;letter-spacing:0.1em;margin-bottom:0.5rem;}
+  .section-title{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:600;margin-bottom:1rem;}
+  .section-desc{color:#8892b0;font-size:1rem;line-height:1.7;max-width:600px;}
+  .divider{width:40px;height:2px;background:linear-gradient(90deg,#7c6ff7,#1de9b6);border-radius:2px;margin:1rem 0 2.5rem;}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-top:2.5rem;}
+  .stat-card{background:rgba(13,20,38,0.8);border:1px solid rgba(124,111,247,0.2);border-radius:12px;padding:1.5rem;text-align:center;backdrop-filter:blur(10px);transition:border-color 0.2s;}
+  .stat-card:hover{border-color:rgba(124,111,247,0.5);}
+  .stat-num{font-size:2rem;font-weight:700;background:linear-gradient(135deg,#7c6ff7,#1de9b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .stat-label{font-size:12px;color:#8892b0;margin-top:4px;}
+  .skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:2.5rem;}
+  .skill-group{background:rgba(13,20,38,0.8);border:1px solid rgba(124,111,247,0.2);border-radius:12px;padding:1.25rem;backdrop-filter:blur(10px);}
+  .skill-group-title{font-size:12px;font-family:'JetBrains Mono',monospace;color:#1de9b6;margin-bottom:1rem;letter-spacing:0.05em;}
+  .skill-tag{display:inline-block;background:rgba(124,111,247,0.1);border:1px solid rgba(124,111,247,0.2);color:#a89af9;font-size:12px;padding:4px 10px;border-radius:6px;margin:3px;}
+  .projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:2.5rem;}
+  .project-card{background:rgba(13,20,38,0.8);border:1px solid rgba(124,111,247,0.2);border-radius:16px;padding:1.5rem;backdrop-filter:blur(10px);transition:all 0.3s;position:relative;overflow:hidden;}
+  .project-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#7c6ff7,#1de9b6);opacity:0;transition:opacity 0.3s;}
+  .project-card:hover{border-color:rgba(124,111,247,0.4);transform:translateY(-4px);}
+  .project-card:hover::before{opacity:1;}
+  .project-live{display:inline-flex;align-items:center;gap:4px;background:rgba(29,233,182,0.1);border:1px solid rgba(29,233,182,0.3);color:#1de9b6;font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:1rem;}
+  .live-dot{width:6px;height:6px;border-radius:50%;background:#1de9b6;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+  .project-title{font-size:1.1rem;font-weight:600;margin-bottom:0.5rem;}
+  .project-desc{font-size:13px;color:#8892b0;line-height:1.6;margin-bottom:1rem;}
+  .project-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1rem;}
+  .ptag{font-size:11px;font-family:'JetBrains Mono',monospace;color:#a89af9;background:rgba(124,111,247,0.08);padding:3px 8px;border-radius:4px;}
+  .project-links{display:flex;gap:1rem;}
+  .plink{font-size:12px;color:#8892b0;text-decoration:none;transition:color 0.2s;}
+  .plink:hover{color:#7c6ff7;}
+  .exp-card{background:rgba(13,20,38,0.8);border:1px solid rgba(124,111,247,0.2);border-radius:12px;padding:1.5rem;backdrop-filter:blur(10px);margin-bottom:1rem;}
+  .exp-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;}
+  .exp-role{font-size:1rem;font-weight:600;}
+  .exp-company{color:#a89af9;font-size:14px;margin-top:2px;}
+  .exp-date{font-size:12px;font-family:'JetBrains Mono',monospace;color:#8892b0;background:rgba(124,111,247,0.1);padding:4px 10px;border-radius:6px;}
+  .exp-bullets{list-style:none;padding:0;}
+  .exp-bullets li{font-size:13px;color:#8892b0;padding:4px 0 4px 1rem;position:relative;line-height:1.6;}
+  .exp-bullets li::before{content:'▹';position:absolute;left:0;color:#7c6ff7;}
+  .ach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:2.5rem;}
+  .ach-card{background:rgba(13,20,38,0.8);border:1px solid rgba(124,111,247,0.2);border-radius:12px;padding:1.25rem;backdrop-filter:blur(10px);display:flex;gap:1rem;align-items:flex-start;transition:border-color 0.2s;}
+  .ach-card:hover{border-color:rgba(29,233,182,0.4);}
+  .ach-icon{width:36px;height:36px;border-radius:8px;background:rgba(124,111,247,0.15);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .ach-title{font-size:13px;font-weight:500;margin-bottom:4px;}
+  .ach-desc{font-size:12px;color:#8892b0;line-height:1.5;}
+  .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:2.5rem;}
+  .contact-card{background:rgba(13,20,38,0.8);border:1px solid rgba(124,111,247,0.2);border-radius:12px;padding:1.25rem;text-decoration:none;display:flex;align-items:center;gap:1rem;transition:all 0.2s;backdrop-filter:blur(10px);}
+  .contact-card:hover{border-color:rgba(124,111,247,0.5);transform:translateY(-2px);}
+  .contact-icon{width:40px;height:40px;border-radius:10px;background:rgba(124,111,247,0.15);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .contact-label{font-size:11px;color:#8892b0;}
+  .contact-value{font-size:13px;font-weight:500;color:#e8eaf6;}
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(20px);background:rgba(4,6,15,0.8);border-bottom:1px solid rgba(124,111,247,0.2);}
+  .nav-logo{font-family:'JetBrains Mono',monospace;font-size:14px;color:#a89af9;}
+  .nav-links{display:flex;gap:2rem;}
+  .nav-links a{font-size:13px;color:#8892b0;text-decoration:none;transition:color 0.2s;}
+  .nav-links a:hover{color:#a89af9;}
+  footer{text-align:center;padding:3rem 2rem;color:#8892b0;font-size:13px;border-top:1px solid rgba(124,111,247,0.2);}
+  .hero-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(124,111,247,0.08) 0%,transparent 70%);z-index:1;pointer-events:none;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">vinay.dev</span>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<div id="hero">
+  <canvas id="canvas3d"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="badge">⚡ Available for AI/ML Roles &amp; Internships</div>
+    <h1>Vinay Narwal<br><span>AI Engineer</span></h1>
+    <p class="subtitle">Building production LLM systems, RAG pipelines &amp; AI SaaS.<br>From zero to live deployment — independently.</p>
+    <div class="cta-row">
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <a href="mailto:vinaynarwal50@gmail.com" class="btn btn-outline">Get in Touch</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<section id="about">
+  <div class="section-label">// about</div>
+  <div class="section-title">Who I Am</div>
+  <div class="divider"></div>
+  <p class="section-desc">AI-native CS student at Manipal University Jaipur with production experience shipping LLM-powered SaaS, RAG pipelines, and containerised full-stack systems independently from zero to live deployment. Proficient across the full AI engineering stack — LangChain, ChromaDB, FastAPI, Docker, and React.js.</p>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num">200+</div><div class="stat-label">DSA Problems Solved</div></div>
+    <div class="stat-card"><div class="stat-num">Top 5%</div><div class="stat-label">Goldman Sachs Hackathon</div></div>
+    <div class="stat-card"><div class="stat-num">50K+</div><div class="stat-label">Hackathon Participants</div></div>
+    <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Production AI Projects</div></div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-label">// skills</div>
+  <div class="section-title">Tech Stack</div>
+  <div class="divider"></div>
+  <div class="skills-grid">
+    <div class="skill-group">
+      <div class="skill-group-title">AI / ML</div>
+      <span class="skill-tag">LangChain</span><span class="skill-tag">RAG</span><span class="skill-tag">Ollama</span><span class="skill-tag">OpenAI</span><span class="skill-tag">Claude</span><span class="skill-tag">ChromaDB</span><span class="skill-tag">scikit-learn</span><span class="skill-tag">NLP</span><span class="skill-tag">LangSmith</span>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-title">Languages</div>
+      <span class="skill-tag">Python</span><span class="skill-tag">JavaScript</span><span class="skill-tag">Java</span><span class="skill-tag">C++</span><span class="skill-tag">SQL</span><span class="skill-tag">Bash</span>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-title">Web & Backend</div>
+      <span class="skill-tag">FastAPI</span><span class="skill-tag">React.js</span><span class="skill-tag">Flask</span><span class="skill-tag">Node.js</span><span class="skill-tag">REST APIs</span><span class="skill-tag">Swagger</span>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-title">DevOps & Cloud</div>
+      <span class="skill-tag">Docker</span><span class="skill-tag">GitHub Actions</span><span class="skill-tag">AWS</span><span class="skill-tag">Linux</span><span class="skill-tag">Vercel</span><span class="skill-tag">Render</span>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-label">// projects</div>
+  <div class="section-title">What I've Built</div>
+  <div class="divider"></div>
+  <div class="projects-grid">
+    <div class="project-card">
+      <div class="project-live"><span class="live-dot"></span>Live in Production</div>
+      <div class="project-title">LegacyBridge</div>
+      <div class="project-desc">AI SaaS translating legacy COBOL to Python FastAPI in under 30 seconds. Addresses a $13B+ enterprise modernization problem.</div>
+      <div class="project-tags"><span class="ptag">Python</span><span class="ptag">FastAPI</span><span class="ptag">LangChain</span><span class="ptag">Groq AI</span><span class="ptag">React.js</span><span class="ptag">Docker</span></div>
+      <div class="project-links">
+        <a href="https://legacybridge-rho.vercel.app" class="plink">↗ Live Demo</a>
+        <a href="https://github.com/vinaydev00" class="plink">⌥ GitHub</a>
+      </div>
+    </div>
+    <div class="project-card">
+      <div class="project-title">ResearchPie</div>
+      <div class="project-desc">Local RAG document intelligence — zero data leaves the machine. PDF/TXT/MD/JSON → ChromaDB → cited answers via Ollama llama3.2.</div>
+      <div class="project-tags"><span class="ptag">RAG</span><span class="ptag">ChromaDB</span><span class="ptag">Ollama</span><span class="ptag">FastAPI</span><span class="ptag">LangSmith</span><span class="ptag">Docker</span></div>
+      <div class="project-links"><a href="https://github.com/vinaydev00" class="plink">⌥ GitHub</a></div>
+    </div>
+    <div class="project-card">
+      <div class="project-title">AQI Predictor</div>
+      <div class="project-desc">ML pipeline predicting Air Quality Index for 10+ Indian cities using Random Forest and Gradient Boosting with full feature engineering.</div>
+      <div class="project-tags"><span class="ptag">scikit-learn</span><span class="ptag">Random Forest</span><span class="ptag">Pandas</span><span class="ptag">Matplotlib</span></div>
+      <div class="project-links"><a href="https://github.com/vinaydev00" class="plink">⌥ GitHub</a></div>
+    </div>
+    <div class="project-card">
+      <div class="project-title">SkillBridge CV Analyzer</div>
+      <div class="project-desc">NLP semantic skill matching to surface hidden gem candidates unfairly rejected by keyword ATS systems. Hidden Gem Score™ algorithm.</div>
+      <div class="project-tags"><span class="ptag">spaCy</span><span class="ptag">Sentence Transformers</span><span class="ptag">FastAPI</span><span class="ptag">pytest</span></div>
+      <div class="project-links"><a href="https://github.com/vinaydev00/skillbridge-cv-analyzer" class="plink">⌥ GitHub</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="section-label">// experience</div>
+  <div class="section-title">Work Experience</div>
+  <div class="divider"></div>
+  <div class="exp-card">
+    <div class="exp-header">
+      <div>
+        <div class="exp-role">Software Engineering Intern</div>
+        <div class="exp-company">Deepcite</div>
+      </div>
+      <div class="exp-date">June 2025 – July 2025</div>
+    </div>
+    <ul class="exp-bullets">
+      <li>Built NotifyX, a plug-and-play APNs plugin for iOS push notifications with 95%+ test coverage and zero notification drops in staging.</li>
+      <li>Participated in Agile sprints and code reviews; documented REST APIs via Swagger for cross-team usage.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="achievements">
+  <div class="section-label">// achievements</div>
+  <div class="section-title">Recognition</div>
+  <div class="divider"></div>
+  <div class="ach-grid">
+    <div class="ach-card"><div class="ach-icon">🏆</div><div><div class="ach-title">Goldman Sachs Hackathon</div><div class="ach-desc">Top 5% among 50,000+ participants nationally</div></div></div>
+    <div class="ach-card"><div class="ach-icon">💻</div><div><div class="ach-title">200+ DSA Problems</div><div class="ach-desc">LeetCode & CodeChef — arrays, trees, graphs, DP</div></div></div>
+    <div class="ach-card"><div class="ach-icon">🚀</div><div><div class="ach-title">Production SaaS</div><div class="ach-desc">Shipped live AI product as a 2nd year student</div></div></div>
+    <div class="ach-card"><div class="ach-icon">📜</div><div><div class="ach-title">4 Certifications</div><div class="ach-desc">RAG, Docker, Red Hat RHCSA, NPTEL DAA</div></div></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-label">// contact</div>
+  <div class="section-title">Let's Connect</div>
+  <div class="divider"></div>
+  <p class="section-desc">Open to AI/ML Engineer roles, LLM internships, and interesting projects. Let's build something.</p>
+  <div class="contact-grid">
+    <a href="mailto:vinaynarwal50@gmail.com" class="contact-card"><div class="contact-icon">✉</div><div><div class="contact-label">Email</div><div class="contact-value">vinaynarwal50@gmail.com</div></div></a>
+    <a href="https://github.com/vinaydev00" class="contact-card"><div class="contact-icon">⌥</div><div><div class="contact-label">GitHub</div><div class="contact-value">vinaydev00</div></div></a>
+    <a href="https://linkedin.com/in/vinaydev00" class="contact-card"><div class="contact-icon">in</div><div><div class="contact-label">LinkedIn</div><div class="contact-value">vinaydev00</div></div></a>
+    <a href="https://leetcode.com/vinaydev00" class="contact-card"><div class="contact-icon">{}</div><div><div class="contact-label">LeetCode</div><div class="contact-value">200+ Solved</div></div></a>
+  </div>
+</section>
+
+<footer>
+  <p>Built with passion · Vinay Narwal · 2025</p>
+  <p style="margin-top:8px;font-size:11px;">B.Tech CSE · Manipal University Jaipur · AI Engineer</p>
+</footer>
+
+<script>
+const canvas = document.getElementById('canvas3d');
+const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
+camera.position.z = 30;
+renderer.setSize(window.innerWidth, window.innerHeight);
+const particles = [];
+const geo = new THREE.SphereGeometry(0.12,6,6);
+const colors = [0x7c6ff7,0xa89af9,0x1de9b6,0x534AB7];
+for(let i=0;i<180;i++){
+  const mat = new THREE.MeshBasicMaterial({color:colors[Math.floor(Math.random()*colors.length)],transparent:true,opacity:0.6+Math.random()*0.4});
+  const mesh = new THREE.Mesh(geo,mat);
+  mesh.position.set((Math.random()-0.5)*60,(Math.random()-0.5)*40,(Math.random()-0.5)*40);
+  mesh.userData={vx:(Math.random()-0.5)*0.015,vy:(Math.random()-0.5)*0.015,vz:(Math.random()-0.5)*0.01,phase:Math.random()*Math.PI*2};
+  scene.add(mesh);
+  particles.push(mesh);
+}
+const torusGeo = new THREE.TorusGeometry(8,0.08,8,80);
+const torus = new THREE.Mesh(torusGeo,new THREE.MeshBasicMaterial({color:0x7c6ff7,transparent:true,opacity:0.25}));
+torus.rotation.x = Math.PI/3;
+scene.add(torus);
+const torus2 = new THREE.Mesh(new THREE.TorusGeometry(12,0.05,8,100),new THREE.MeshBasicMaterial({color:0x1de9b6,transparent:true,opacity:0.15}));
+torus2.rotation.x = Math.PI/5;
+torus2.rotation.y = Math.PI/4;
+scene.add(torus2);
+let mouse={x:0,y:0};
+window.addEventListener('mousemove',e=>{mouse.x=(e.clientX/window.innerWidth-0.5)*2;mouse.y=-(e.clientY/window.innerHeight-0.5)*2;});
+let t=0;
+function animate(){
+  requestAnimationFrame(animate);t+=0.008;
+  torus.rotation.z+=0.003;torus2.rotation.z-=0.002;torus2.rotation.x+=0.001;
+  camera.position.x+=(mouse.x*3-camera.position.x)*0.04;
+  camera.position.y+=(mouse.y*2-camera.position.y)*0.04;
+  camera.lookAt(scene.position);
+  particles.forEach(p=>{
+    p.position.x+=p.userData.vx;
+    p.position.y+=p.userData.vy+Math.sin(t+p.userData.phase)*0.005;
+    p.position.z+=p.userData.vz;
+    if(Math.abs(p.position.x)>32)p.userData.vx*=-1;
+    if(Math.abs(p.position.y)>22)p.userData.vy*=-1;
+    if(Math.abs(p.position.z)>22)p.userData.vz*=-1;
+    p.material.opacity=0.4+Math.sin(t*0.8+p.userData.phase)*0.3;
+  });
+  renderer.render(scene,camera);
+}
+animate();
+window.addEventListener('resize',()=>{
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+});
+</script>
+</body>
+</html>
